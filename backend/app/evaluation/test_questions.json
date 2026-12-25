@@ -1,0 +1,9 @@
+[
+  {"question": "What is the foreclosure charge on personal loan?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "What are the fixed deposit interest rates?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the timeline for UPI refund settlement?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+  {"question": "What is the credit card late payment fee?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+  {"question": "What is the minimum balance required for a digital savings account?", "expected_source": "sample_4.pdf", "category": "Savings Accounts"},
+  {"question": "What documents are required for video KYC verification?", "expected_source": "sample_6.pdf", "category": "KYC"},
+  {"question": "What is the capital of France?", "expected_source": null, "category": "Unsupported"}
+]
