@@ -1,0 +1,8 @@
+# MODIFIED: Keep required ignores while leaving vector stores trackable.
+venv/
+.env
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+*.pyc

@@ -1,33 +1,29 @@
 # Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
 venv/
-env/
-.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Env
 .env
-.env.local
+*.env
+!*.env.example
 
-# Vector store
-vector_db/
-vector_store/
-
-# Frontend
+# Node
 node_modules/
 dist/
-build/
 
 # IDE
 .vscode/
 .idea/
 *.swp
-*.swo
 
-# OS
+# Vector stores — COMMENTED OUT so pre-built 768-dim store is committed
+# vector_db/
+# vector_store/
+# backend/vector_db/
+# backend/vector_store/
+
+# Misc
 .DS_Store
-Thumbs.db
-
-# Logs
 *.log

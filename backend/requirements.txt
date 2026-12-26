@@ -4,7 +4,7 @@ pymupdf
 langchain
 langchain-community
 langchain-text-splitters
-sentence-transformers
+numpy
 chromadb
 google-genai
 google-api-core

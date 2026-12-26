@@ -87,9 +87,12 @@ Financial support teams face immense load answering precise policy questions (e.
 
 ## 7. Embedding & Vector Database Choice
 
-- **Embedding Model**: sentence-transformers/all-MiniLM-L6-v2 (384-dim, fast CPU, ~90 MB cache, singleton load).
+## 7. Embedding & Vector Database Choice
+
+- **Embedding Model**: `gemini-embedding-001` via Gemini API (768-dim, `RETRIEVAL_DOCUMENT` for indexing, `RETRIEVAL_QUERY` for queries, `output_dimensionality=768`). Multi-key rotation with per-key cooldown on 429. Small batches (5 texts) with inter-batch sleep (3s) to stay within the free-tier 30,000 TPM limit.
 - **Vector DB**: ChromaDB PersistentClient with local storage. Auto-reindexes on startup if collection is empty.
 
+> **Why Gemini embeddings instead of local sentence-transformers:** Render's free tier (512 MB RAM) cannot hold PyTorch + `all-MiniLM-L6-v2` (~400–500 MB just for the model+runtime) alongside FastAPI + ChromaDB. Switching to Gemini's embedding API reduces backend RAM to ~150 MB. The embedding API has its own free-tier quota (100 RPM, 30,000 TPM, 1,000 RPD per project), separate from the 20 RPD generation quota.
 ---
 
 ## 8. Retrieval & LLM Strategy
@@ -115,11 +118,11 @@ Financial support teams face immense load answering precise policy questions (e.
 
 | Service | Free-tier limit | How code respects it |
 |---|---|---|
-| Gemini API | 15 RPM, 20 RPD per project per model | 3 project keys = 60 RPD; retrieval-only eval uses 0 LLM quota |
-| Sentence-Transformers | Local CPU | Singleton loading |
-| ChromaDB | Local persistent | PersistentClient with auto-reindex on startup |
-| Render Free Web Service | 750 hrs/month, no persistent disk | Auto-reindex on startup |
-| GitHub / Vercel | Free limits | .gitignore excludes venv, vector_store, node_modules |
+| Gemini LLM (generation) | 15 RPM, 20 RPD per project per model | 3 project keys = 60 RPD; retrieval-only eval uses 0 LLM quota |
+| Gemini Embedding (`gemini-embedding-001`) | 100 RPM, 30,000 TPM, 1,000 RPD per project | Batch size 5 + 3s inter-batch sleep; multi-key rotation on 429 |
+| ChromaDB | Local persistent | PersistentClient; pre-built `vector_db/` committed (960 chunks × 768-dim) |
+| Render Free Web Service | 512 MB RAM, 750 hrs/month, no persistent disk | ~150 MB RAM with API embeddings; pre-built store avoids startup reindex |
+| GitHub / Vercel | Free limits | `.gitignore` excludes `venv/`, `.env`, `node_modules/` |
 
 ### 10.1. Multi-API Key Rotation
 
@@ -223,6 +226,11 @@ FRONTEND_URL=http://localhost:5173
 | D | 700 | 100 | 3 | 960 | 0.9889 | 1.0000 | 1.0000 |
 | E | 700 | 100 | 5 | 960 | 0.9833 | 1.0000 | 1.0000 |
 
+
+Config	chunk_size	overlap	top_k	chunks	Precision@4	Recall@4	MRR
+A (baseline)	700	100	4	960	1.0000	1.0000	1.0000
+
+
 **Observation:**
 
 - **Config D (top_k=3)** achieved the highest Precision@4 (0.9889) — a smaller, focused result set produced a higher relevant-chunk ratio.
@@ -232,6 +240,8 @@ FRONTEND_URL=http://localhost:5173
 - **Recall@4 was 1.0000 across all five configs** — the hybrid retriever (semantic + phrase-only boost + query expansion) is robust and unaffected by chunking or top_k choice.
 
 **Conclusion:** Config A (700/100/4) was chosen as the final baseline — it balances precision and recall and keeps the citation list concise. Config D had marginal precision improvement but the difference is small (0.9889 vs 0.9833 = +0.56 percentage points). Keeping `top_k=4` ensures good coverage even for complex queries that require multiple supporting sources.
+
+> **Note on embedding migration:** Configs B–E were originally evaluated with `all-MiniLM-L6-v2` (384-dim). After migrating to `gemini-embedding-001` (768-dim) to fit Render's 512 MB free tier, Config A was re-evaluated and achieved a perfect score (Precision@4 = Recall@4 = MRR = 1.0000), improving on the previous MiniLM baseline (Precision@4 = 0.9833).
 
 ## 12. Video Walkthrough Timestamps (5-Minute Script)
 
@@ -353,9 +363,9 @@ Interactive Swagger docs at /docs.
 
 | Variable | Required | Description |
 |---|---|---|
-| LLM_API_KEY | Yes | Primary Gemini API key (project 1) |
-| LLM_API_KEY_2 | Optional | Secondary key (different project) |
-| LLM_API_KEY_3 | Optional | Tertiary key (different project) |
+| `LLM_API_KEY` | Yes | Primary Gemini API key (project 1) — used for LLM generation and embeddings |
+| `LLM_API_KEY_2` | Optional | Secondary key (different project) — used for LLM fallback and embedding rotation |
+| `LLM_API_KEY_3` | Optional | Tertiary key (different project) — used for LLM fallback and embedding rotation |
 | LLM_MODEL | Yes | e.g. gemini-3.5-flash-lite |
 | VECTOR_DB_PATH | Yes | ChromaDB path, e.g. ./vector_store |
 | FRONTEND_URL | Yes | CORS allowed origin, e.g. http://localhost:5173 |
@@ -409,7 +419,7 @@ Ensure VITE_API_URL in frontend .env points to backend (default http://127.0.0.1
 ## 23. Limitations
 
 - **Gemini free-tier quota:** 20 RPD per project per model. Mitigated via 3 project keys (60 RPD) and retrieval-only evaluation mode.
-- **Local embedding model memory:** all-MiniLM-L6-v2 + PyTorch requires ~300-400 MB. Render free tier 512 MB insufficient -> HF Spaces planned.
+- - **Embedding quota:** Gemini `gemini-embedding-001` free tier is 100 RPM / 30,000 TPM / 1,000 RPD per project. Mitigated with small batches (5 texts), 3s inter-batch sleep, and multi-key rotation. A single fresh Google Cloud project key is sufficient for a full 960-chunk reindex (~192 batches ≈ 10 min).
 - **No streaming:** responses buffered, not progressive.
 - **Multi-language:** Hindi/Hinglish understood but replies default to English.
 - **Conflicting chunks:** surfaces both values with sources; not auto-resolved.
