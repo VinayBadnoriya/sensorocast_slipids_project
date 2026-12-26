@@ -1,9 +1,43 @@
 [
   {"question": "What is the foreclosure charge on personal loan?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "What is the foreclosure charge if I close my personal loan within 18 months?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "What is the foreclosure charge after completing 24 months?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "How much do I pay when closing my loan early after 6 months?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "What is the personal loan processing fee?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+  {"question": "What are the eligibility criteria for a personal loan?", "expected_source": "sample_5.pdf", "category": "Personal Loan"},
+
   {"question": "What are the fixed deposit interest rates?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the FD interest rate for senior citizens?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the minimum fixed deposit amount?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the maximum fixed deposit amount?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the FD rate for a 1-year to less-than-2-year tenure?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What is the difference between regular and senior citizen FD rates?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+  {"question": "What are the premature withdrawal conditions for a fixed deposit?", "expected_source": "sample_1.pdf", "category": "Fixed Deposits"},
+
   {"question": "What is the timeline for UPI refund settlement?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+  {"question": "What is the daily UPI limit?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+  {"question": "What is the UPI limit after resetting my PIN?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+  {"question": "When will a failed UPI transaction be reversed?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+  {"question": "How long before a failed UPI payment is returned?", "expected_source": "sample_2.pdf", "category": "Payments & UPI"},
+
   {"question": "What is the credit card late payment fee?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+  {"question": "What are the annual fees for the FinBase Neo credit card?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+  {"question": "What is the Neo credit card cashback?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+  {"question": "What are the Neo credit card cashback exclusions?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+  {"question": "What is the difference between the joining fee and annual fee?", "expected_source": "sample_3.pdf", "category": "Credit Cards"},
+
   {"question": "What is the minimum balance required for a digital savings account?", "expected_source": "sample_4.pdf", "category": "Savings Accounts"},
+  {"question": "What is the savings account interest rate?", "expected_source": "sample_4.pdf", "category": "Savings Accounts"},
+  {"question": "Is the FinBase savings account zero balance?", "expected_source": "sample_4.pdf", "category": "Savings Accounts"},
+
   {"question": "What documents are required for video KYC verification?", "expected_source": "sample_6.pdf", "category": "KYC"},
-  {"question": "What is the capital of France?", "expected_source": null, "category": "Unsupported"}
+  {"question": "What documents are accepted for KYC?", "expected_source": "sample_6.pdf", "category": "KYC"},
+  {"question": "What are the requirements for Video KYC?", "expected_source": "sample_6.pdf", "category": "KYC"},
+  {"question": "Which papers do I need to verify my identity?", "expected_source": "sample_6.pdf", "category": "KYC"},
+
+  {"question": "What is the capital of France?", "expected_source": null, "category": "Unsupported"},
+  {"question": "Does FinBase offer a 30-year home loan?", "expected_source": null, "category": "Unsupported"},
+  {"question": "What is the interest rate for a car loan?", "expected_source": null, "category": "Unsupported"},
+  {"question": "Does FinBase provide a business credit card?", "expected_source": null, "category": "Unsupported"},
+  {"question": "What is the weather in Mumbai today?", "expected_source": null, "category": "Unsupported"}
 ]

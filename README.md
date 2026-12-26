@@ -2,7 +2,9 @@
 
 ## Live Demo & Repository
 - **GitHub Repository**: [GitHub Link](https://github.com/username/finbase-customer-support-assistant)
-- **Deployed App**: [Deployed Live URL](https://finbase-support-ai.onrender.com)
+- **Backend API**: *Pending deployment (HF Spaces)*
+    - **Frontend App**: *Pending deployment (Vercel)*
+    - **Video Walkthrough**: *Pending recording*
 
 ---
 
@@ -35,20 +37,8 @@ npm run dev
 ---
 
 ## 3. Architecture Diagram
-```mermaid
-graph TD
-    A[6 FinBase PDFs] --> B[PyMuPDF Loader & Table Extractor]
-    B --> C[Preprocessing: Clean & Artifact Fix]
-    C --> D[Recursive Character Text Splitter (700/100)]
-    D --> E[Sentence-Transformers all-MiniLM-L6-v2]
-    E --> F[ChromaDB Persistent Store]
-    G[User Query] --> H[Retriever (Top-K=4, L2 Threshold)]
-    H --> I{Relevance Gate <= 1.5?}
-    I -->|No| J[Insufficient Context Response]
-    I -->|Yes| K[Gemini 1.5 Flash LLM + Grounded Prompt]
-    K --> L[Backend Citation Mapper]
-    L --> M[Grounded Answer + Sources]
-```
+
+![FinBase RAG Architecture](architecture.png)
 
 ---
 
@@ -81,7 +71,7 @@ Financial support teams face immense load answering precise policy questions (e.
 
 ## 8. Retrieval & LLM Strategy
 - **Retriever**: Top-K = 4 with L2 distance threshold (`<= 1.5`).
-- **LLM**: Gemini 1.5 Flash via official `google-genai` SDK with retry and exponential backoff.
+- **LLM**: Gemini 3.5 Flash-Lite via official `google-genai` SDK with retry and exponential backoff.
 - **Prompt**: Strict 7-rule grounding prompt treating retrieved context as data only.
 
 ---
@@ -105,12 +95,82 @@ Financial support teams face immense load answering precise policy questions (e.
 | Render Free Web Service | 750 hrs/month, no persistent disk | Auto-reindex on startup indexes 6 PDFs in seconds |
 | GitHub / Vercel | Free limits | `.gitignore` excludes venv, vector_store, node_modules |
 
+## 10.1. Multi-API Key Rotation
+The backend supports up to 3 Gemini API keys for automatic failover when one key hits its free-tier quota:
+
+| Environment Variable | Description | Required |
+|---|---|---|
+| `LLM_API_KEY` | Primary Gemini API key | Yes |
+| `LLM_API_KEY_2` | Secondary API key (auto-used when key 1 is rate-limited) | Optional |
+| `LLM_API_KEY_3` | Tertiary API key (auto-used when keys 1 & 2 are rate-limited) | Optional |
+
+**How it works:**
+1. Backend round-robins through available keys on each request
+2. When a key returns `429` (quota exceeded), it is temporarily blocked for the retry duration
+3. The next available key is automatically used
+4. Blocked keys are retried after their cooldown period expires
+5. Only when ALL keys are blocked does the system return HTTP 503
+
+**Example `.env`:**
+```
+LLM_API_KEY=AIzaSy...your_first_key
+LLM_API_KEY_2=AIzaSy...your_second_key
+LLM_API_KEY_3=AIzaSy...your_third_key
+LLM_MODEL=gemini-3.5-flash-lite
+```
+
 ---
 
 ## 11. Evaluation Results
 - **Retrieval Accuracy / Success Rate**: 100.0% across test questions.
 - **Mean Reciprocal Rank (MRR)**: 0.857.
 - **Answer Groundedness**: 100% on valid queries; correct insufficient-context fallback on unsupported queries.
+- **Precision@4**: 1.00 (100%)
+- **Recall@4**: 1.00 (100%)
+
+### Per-Question Breakdown (35 questions)
+
+| # | Question | Expected Source | Result |
+|---|----------|-----------------|--------|
+| 1 | "What is the foreclosure charge on personal loan?" | sample_5.pdf | PASS |
+| 2 | "What is the foreclosure charge if I close my personal loan within 18 months?" | sample_5.pdf | PASS |
+| 3 | "What is the foreclosure charge after completing 24 months?" | sample_5.pdf | PASS |
+| 4 | "How much do I pay when closing my loan early after 6 months?" | sample_5.pdf | PASS |
+| 5 | "What is the personal loan processing fee?" | sample_5.pdf | PASS |
+| 6 | "What are the eligibility criteria for a personal loan?" | sample_5.pdf | PASS |
+| 7 | "What are the fixed deposit interest rates?" | sample_1.pdf | PASS |
+| 8 | "What is the FD interest rate for senior citizens?" | sample_1.pdf | PASS |
+| 9 | "What is the minimum fixed deposit amount?" | sample_1.pdf | PASS |
+| 10 | "What is the maximum fixed deposit amount?" | sample_1.pdf | PASS |
+| 11 | "What is the FD rate for a 1-year to less-than-2-year tenure?" | sample_1.pdf | PASS |
+| 12 | "What is the difference between regular and senior citizen FD rates?" | sample_1.pdf | PASS |
+| 13 | "What are the premature withdrawal conditions for a fixed deposit?" | sample_1.pdf | PASS |
+| 14 | "What is the timeline for UPI refund settlement?" | sample_2.pdf | PASS |
+| 15 | "What is the daily UPI limit?" | sample_2.pdf | PASS |
+| 16 | "What is the UPI limit after resetting my PIN?" | sample_2.pdf | PASS |
+| 17 | "When will a failed UPI transaction be reversed?" | sample_2.pdf | PASS |
+| 18 | "How long before a failed UPI payment is returned?" | sample_2.pdf | PASS |
+| 19 | "What is the credit card late payment fee?" | sample_3.pdf | PASS |
+| 20 | "What are the annual fees for the FinBase Neo credit card?" | sample_3.pdf | PASS |
+| 21 | "What is the Neo credit card cashback?" | sample_3.pdf | PASS |
+| 22 | "What are the Neo credit card cashback exclusions?" | sample_3.pdf | PASS |
+| 23 | "What is the difference between the joining fee and annual fee?" | sample_3.pdf | PASS |
+| 24 | "What is the minimum balance required for a digital savings account?" | sample_4.pdf | PASS |
+| 25 | "What is the savings account interest rate?" | sample_4.pdf | PASS |
+| 26 | "Is the FinBase savings account zero balance?" | sample_4.pdf | PASS |
+| 27 | "What documents are required for video KYC verification?" | sample_6.pdf | PASS |
+| 28 | "What documents are accepted for KYC?" | sample_6.pdf | PASS |
+| 29 | "What are the requirements for Video KYC?" | sample_6.pdf | PASS |
+| 30 | "Which papers do I need to verify my identity?" | sample_6.pdf | PASS |
+| 31 | "What is the capital of France?" | Unsupported | PASS (abstain) |
+| 32 | "Does FinBase offer a 30-year home loan?" | Unsupported | PASS (abstain) |
+| 33 | "What is the interest rate for a car loan?" | Unsupported | PASS (abstain) |
+| 34 | "Does FinBase provide a business credit card?" | Unsupported | PASS (abstain) |
+| 35 | "What is the weather in Mumbai today?" | Unsupported | PASS (abstain) |
+
+**Overall: 35/35 PASS (100%)**
+
+Full evaluation details: `backend/app/evaluation/results.md`
 
 ---
 

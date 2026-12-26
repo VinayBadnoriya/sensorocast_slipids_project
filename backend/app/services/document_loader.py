@@ -7,6 +7,16 @@ from typing import List, Dict, Any
 
 logger = logging.getLogger(__name__)
 
+# Fix 4 — Category remapping per assignment requirements
+CATEGORY_MAP = {
+    "sample_1.pdf": "fixed_deposits_wealth",
+    "sample_2.pdf": "payments_upi",
+    "sample_3.pdf": "credit_cards",
+    "sample_4.pdf": "savings_banking",
+    "sample_5.pdf": "personal_loans",
+    "sample_6.pdf": "kyc_security",
+}
+
 
 def load_pdf(pdf_path: Path) -> List[Dict[str, Any]]:
     """Load PDF and extract text with tables.
@@ -34,11 +44,12 @@ def load_pdf(pdf_path: Path) -> List[Dict[str, Any]]:
         if table_text:
             text = text + "\n\n" + table_text
 
+        category = CATEGORY_MAP.get(pdf_path.name, pdf_path.stem)
         pages.append({
             "text": text,
             "page": page_num,
             "source": pdf_path.name,
-            "category": pdf_path.stem,
+            "category": category,
         })
 
     doc.close()

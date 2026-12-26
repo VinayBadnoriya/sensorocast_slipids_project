@@ -7,8 +7,19 @@ export async function sendChat(question, conversationId) {
     body: JSON.stringify({ question, conversation_id: conversationId }),
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Request failed");
+    // Try to get detailed error message from response
+    let errDetail = "Request failed";
+    try {
+      const errJson = await res.json();
+      if (errJson && errJson.detail) {
+        errDetail = errJson.detail;
+      } else if (errJson && errJson.message) {
+        errDetail = errJson.message;
+      }
+    } catch (e) {
+      // ignore, use default
+    }
+    throw new Error(errDetail);
   }
   return res.json();
 }

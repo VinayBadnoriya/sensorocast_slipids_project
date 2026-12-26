@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { sendChat } from "./services/api.js";
+import ChatMessage from "./components/ChatMessage.jsx";
 
 export default function App() {
   const [messages, setMessages] = useState([]);
@@ -18,7 +19,13 @@ export default function App() {
     setError("");
     try {
       const data = await sendChat(q, conversationId);
-      setMessages((m) => [...m, { role: "assistant", text: data.answer, sources: data.sources, grounded: data.grounded }]);
+      setMessages((m) => [...m, {
+        role: "assistant",
+        text: data.answer,
+        sources: data.sources || [],
+        grounded: data.grounded,
+        confidence: data.confidence || 0,
+      }]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -31,14 +38,7 @@ export default function App() {
       <h1>FinBase AI Customer Support</h1>
       <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 12, minHeight: 300, marginBottom: 12 }}>
         {messages.map((m, i) => (
-          <div key={i} style={{ marginBottom: 12 }}>
-            <strong>{m.role === "user" ? "You" : "Assistant"}:</strong> {m.text}
-            {m.role === "assistant" && m.sources && m.sources.length > 0 && (
-              <div style={{ marginTop: 6, fontSize: 12, color: "#555" }}>
-                Sources: {m.sources.map((s) => `${s.source} (p.${s.page})`).join(", ")}
-              </div>
-            )}
-          </div>
+          <ChatMessage key={i} role={m.role} text={m.text} sources={m.sources} grounded={m.grounded} />
         ))}
         {loading && <div>Loading...</div>}
         {error && <div style={{ color: "red" }}>{error}</div>}

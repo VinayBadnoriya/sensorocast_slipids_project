@@ -52,7 +52,8 @@ def index_documents(documents: List[Dict[str, Any]], force: bool = False) -> int
     """Index documents into vector store.
 
     Args:
-        documents: List of chunk dicts with metadata.
+        documents: List of chunk dicts with metadata (nested under "metadata" key
+            or flat source/category/page/section keys).
         force: If True, re-index all documents.
 
     Returns:
@@ -63,6 +64,33 @@ def index_documents(documents: List[Dict[str, Any]], force: bool = False) -> int
     if not documents:
         logger.warning("No documents to index")
         return 0
+
+    # Extract metadata for indexing (support both nested and flat formats)
+    enriched = []
+    for doc in documents:
+        meta = doc.get("metadata") or {}
+        enriched.append({
+            "text": doc["text"],
+            "source": meta.get("source") or doc.get("source"),
+            "category": meta.get("category") or doc.get("category"),
+            "page": meta.get("page") or doc.get("page"),
+            "section": meta.get("section") or doc.get("section"),
+            "chunk_id": doc.get("chunk_id") or f"{doc['text'][:300].strip().lower()[:300]}",
+        })
+
+    # Fix 1 — Deduplicate exact duplicate text chunks before upsert
+    seen = set()
+    unique_docs: list[dict] = []
+    for doc in enriched:
+        key = doc["text"].strip()[:300].lower()
+        if key in seen:
+            logger.info("Skipping duplicate chunk %s", doc.get("chunk_id", "unknown"))
+            continue
+        seen.add(key)
+        unique_docs.append(doc)
+
+    logger.info("Dedup: %d -> %d unique chunks", len(enriched), len(unique_docs))
+    documents = unique_docs
 
     # Check if already indexed
     if not force and collection.count() > 0:
@@ -78,6 +106,7 @@ def index_documents(documents: List[Dict[str, Any]], force: bool = False) -> int
             "source": doc["source"],
             "category": doc["category"],
             "page": doc["page"],
+            "section": doc.get("section"),
         }
         for doc in documents
     ]

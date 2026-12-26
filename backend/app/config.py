@@ -6,10 +6,12 @@ from pydantic import Field, field_validator
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from .env file."""
+    """Application settings loaded from environment variables."""
 
-    LLM_API_KEY: str = Field(..., description="Gemini API key")
-    LLM_MODEL: str = Field(default="gemini-1.5-flash", description="Gemini model name")
+    LLM_API_KEY: str = Field(..., description="Primary Gemini API key")
+    LLM_API_KEY_2: str = Field(default="", description="Secondary Gemini API key (fallback for rate limits)")
+    LLM_API_KEY_3: str = Field(default="", description="Tertiary Gemini API key (fallback for rate limits)")
+    LLM_MODEL: str = Field(default="gemini-3.5-flash-lite", description="Gemini model name")
     VECTOR_DB_PATH: str = Field(default="./vector_db", description="ChromaDB persistence path")
     FRONTEND_URL: str = Field(default="http://localhost:5173", description="Frontend URL for CORS")
     PORT: int = Field(default=8000, description="Backend port")
@@ -24,6 +26,16 @@ class Settings(BaseSettings):
     def validate_vector_path(cls, v: str) -> str:
         """Ensure vector DB path is a valid path."""
         return str(Path(v).resolve())
+
+    @property
+    def api_keys(self) -> list[str]:
+        """Return ordered list of non-empty API keys for rotation."""
+        keys = [self.LLM_API_KEY]
+        if self.LLM_API_KEY_2:
+            keys.append(self.LLM_API_KEY_2)
+        if self.LLM_API_KEY_3:
+            keys.append(self.LLM_API_KEY_3)
+        return keys
 
 
 _settings = None
