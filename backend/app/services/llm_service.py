@@ -77,9 +77,13 @@ def _build_context_block(retrieved: List[Dict[str, Any]]) -> str:
     """Build context block from retrieved chunks."""
     parts = []
     for r in retrieved:
-        parts.append(
-            f"[Source: {r['source']} | Page: {r['page']} | Category: {r['category']}]\n"
-            f"{r['text']}"
+            meta = r.get("metadata") or {}
+            src = meta.get("source") or r.get("source", "?")
+            page = meta.get("page") or r.get("page", "?")
+            cat = meta.get("category") or r.get("category", "?")
+            parts.append(
+                f"[Source: {src} | Page: {page} | Category: {cat}]\n"
+                f"{r.get('text', '')}"
         )
     return "\n\n".join(parts)
 
