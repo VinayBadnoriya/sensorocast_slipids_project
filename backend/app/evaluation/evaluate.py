@@ -46,7 +46,7 @@ def evaluate_retrieval():
 
         if expected is None:
             # Unsupported question
-            if not retrieved or all(r["distance"] > 1.5 for r in retrieved):
+            if not retrieved or all(r.get("score", r.get("distance", 1.0)) > 1.5 for r in retrieved):
                 print("Result: PASS (correctly rejected unsupported)")
                 hits += 1
             else:

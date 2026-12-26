@@ -107,7 +107,7 @@ def generate_answer(question: str, retrieved: List[Dict[str, Any]]) -> Dict[str,
             "grounded": False,
         }
 
-    best_distance = min(r["distance"] for r in retrieved)
+    best_distance = min((r.get("score", r.get("distance", 1.0)) for r in retrieved), default=1.0)
 
     if best_distance > 1.5:
         return {
