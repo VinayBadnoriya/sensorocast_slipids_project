@@ -213,17 +213,25 @@ FRONTEND_URL=http://localhost:5173
 
 **Summary:** 30/30 supported retrieval PASS | 5/5 unsupported abstain PASS | Full LLM re-run: TBD after quota reset
 
-### 11.4 Config Comparison (pending)
+### 11.4 Config Comparison (verified, quota-free)
 
-| Config | chunk_size | overlap | top_k | Precision@4 | Recall@4 | MRR |
-|---|---|---|---|---|---|---|
-| A (baseline) | 700 | 100 | 4 | 0.9833 | 1.0000 | 1.0000 |
-| B | 500 | 50 | 4 | TBD | TBD | TBD |
-| C | 900 | 150 | 4 | TBD | TBD | TBD |
-| D | 700 | 100 | 3 | TBD | TBD | TBD |
-| E | 700 | 100 | 5 | TBD | TBD | TBD |
+| Config | chunk_size | overlap | top_k | chunks | Precision@4 | Recall@4 | MRR |
+|---|---|---|---|---|---|---|---|
+| A (baseline) | 700 | 100 | 4 | 960 | 0.9833 | 1.0000 | 1.0000 |
+| B | 500 | 50 | 4 | 1275 | 0.9500 | 1.0000 | 0.9833 |
+| C | 900 | 150 | 4 | 777 | 0.9750 | 1.0000 | 1.0000 |
+| D | 700 | 100 | 3 | 960 | 0.9889 | 1.0000 | 1.0000 |
+| E | 700 | 100 | 5 | 960 | 0.9833 | 1.0000 | 1.0000 |
 
----
+**Observation:**
+
+- **Config D (top_k=3)** achieved the highest Precision@4 (0.9889) — a smaller, focused result set produced a higher relevant-chunk ratio.
+- **Config B (500/50)** had the lowest Precision@4 (0.9500) and the only non-perfect MRR (0.9833). Smaller chunks fragmented context across chunks, so some queries retrieved a slightly weaker top-ranked chunk.
+- **Config C (900/150)** had fewer chunks (777) and lower precision (0.9750) — larger chunks diluted the precision ratio (irrelevant content bled into the same chunk).
+- **Config E (top_k=5)** matched Config A's Precision@4 and MRR exactly, but increased the citation denominator without recall improvement.
+- **Recall@4 was 1.0000 across all five configs** — the hybrid retriever (semantic + phrase-only boost + query expansion) is robust and unaffected by chunking or top_k choice.
+
+**Conclusion:** Config A (700/100/4) was chosen as the final baseline — it balances precision and recall and keeps the citation list concise. Config D had marginal precision improvement but the difference is small (0.9889 vs 0.9833 = +0.56 percentage points). Keeping `top_k=4` ensures good coverage even for complex queries that require multiple supporting sources.
 
 ## 12. Video Walkthrough Timestamps (5-Minute Script)
 

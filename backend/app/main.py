@@ -12,7 +12,7 @@ from app.routes.chat import router as chat_router
 from app.services.vector_store import auto_reindex_on_startup
 from app.services.llm_service import LLMUnavailableError
 
-DATA_DIR = __import__("pathlib").Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = __import__("pathlib").Path(__file__).resolve().parents[1] / "data"
 
 
 @asynccontextmanager
