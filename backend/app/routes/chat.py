@@ -286,9 +286,13 @@ def chat(request: ChatRequest):
         try:
             result = generate_answer(standalone, retrieved)
         except LLMUnavailableError:
-            raise HTTPException(
-                status_code=503,
-                detail="The assistant is temporarily unavailable. Please try again in a moment.",
+            logger.warning("All configured LLM models are unavailable; returning an ungrounded response")
+            return ChatResponse(
+                answer="I can't verify this answer right now because the assistant service is temporarily "
+                       "unavailable. Please try again shortly or contact FinBase support.",
+                sources=[],
+                grounded=False,
+                confidence=0.0,
             )
         except Exception as e:
             logger.error(f"LLM generation failed: {e}")
