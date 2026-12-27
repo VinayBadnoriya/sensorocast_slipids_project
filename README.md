@@ -84,9 +84,6 @@ Financial support teams face immense load answering precise policy questions (e.
 - **Chunking**: RecursiveCharacterTextSplitter with chunk_size=700, chunk_overlap=100, section-aware headers, table rows kept with column headers.
 
 ---
-
-## 7. Embedding & Vector Database Choice
-
 ## 7. Embedding & Vector Database Choice
 
 - **Embedding Model**: `gemini-embedding-001` via Gemini API (768-dim, `RETRIEVAL_DOCUMENT` for indexing, `RETRIEVAL_QUERY` for queries, `output_dimensionality=768`). Multi-key rotation with per-key cooldown on 429. Small batches (5 texts) with inter-batch sleep (3s) to stay within the free-tier 30,000 TPM limit.
@@ -227,8 +224,9 @@ FRONTEND_URL=http://localhost:5173
 | E | 700 | 100 | 5 | 960 | 0.9833 | 1.0000 | 1.0000 |
 
 
-Config	chunk_size	overlap	top_k	chunks	Precision@4	Recall@4	MRR
-A (baseline)	700	100	4	960	1.0000	1.0000	1.0000
+|Config |	chunk_size |	overlap	top_k	chunks |	Precision@4	Recall@4	| MRR |
+|---|---|---|---|---|---|
+|A (baseline) | 700	|100 |	4	| 960	| 1.0000 |	1.0000	| 1.0000
 
 
 **Observation:**
