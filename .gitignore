@@ -5,7 +5,6 @@ __pycache__/
 .pytest_cache/
 
 # Env
-.env
 *.env
 !*.env.example
 
@@ -14,7 +13,6 @@ node_modules/
 dist/
 
 # IDE
-.vscode/
 .idea/
 *.swp
 
@@ -27,3 +25,4 @@ dist/
 # Misc
 .DS_Store
 *.log
+config.bat
