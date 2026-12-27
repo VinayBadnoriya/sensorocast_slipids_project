@@ -21,11 +21,11 @@ logger = logging.getLogger(__name__)
 #           print(m.name)
 FALLBACK_MODELS: list[str] = [
     settings.LLM_MODEL,              # primary from .env
-    "gemini-3.5-flash-lite"   # 15 RPM, 500 RPD  — best quota
-    "gemini-3.1-flash-lite"   # 15 RPM, 500 RPD
-    "gemini-3.6-flash"        # 5 RPM, 20 RPD — better quality fallback
-    "gemini-3.8-flash"        # 5 RPM, 20 RPD
-    "gemini-2.5-flash-lite"   # 10 RPM, 20 RPD — legacy, only if user has prior usage
+    "gemini-3.5-flash-lite",  # 15 RPM, 500 RPD — best quota
+    "gemini-3.1-flash-lite",  # 15 RPM, 500 RPD
+    "gemini-3.6-flash",       # 5 RPM, 20 RPD — better quality fallback
+    "gemini-3.8-flash",       # 5 RPM, 20 RPD
+    "gemini-2.5-flash-lite",  # 10 RPM, 20 RPD — legacy, only if user has prior usage
 ]
 
 # FIX 1 — Client construction with SDK built-in retry via HttpRetryOptions
