@@ -40,7 +40,7 @@ def evaluate_retrieval():
         expected = t["expected_source"]
         retrieved = retrieve(q)
 
-        sources = [r["source"] for r in retrieved]
+        sources = [(r.get("metadata") or {}).get("source") or r.get("source") for r in retrieved]
         print(f"Q: {q}")
         print(f"Expected: {expected} | Retrieved: {sources}")
 

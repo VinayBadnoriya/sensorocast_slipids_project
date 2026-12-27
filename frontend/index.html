@@ -4,6 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FinBase AI Customer Support</title>
+    <link rel="icon" href="data:," />
+    <script>
+      (() => {
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        let theme = systemTheme;
+        try {
+          const savedTheme = localStorage.getItem("finbase_theme");
+          if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+        } catch {
+          // Use the system preference when local storage is unavailable.
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -3,7 +3,7 @@
 ## Live Demo & Repository
 - **GitHub Repository**: [VinayBadnoriya/sensorocast_slipids_project](https://github.com/VinayBadnoriya/sensorocast_slipids_project)
 - **Backend API**: *Pending deployment (HF Spaces)*
-- **Frontend App**: *Pending deployment (Vercel)*
+- **Frontend App**: *[VinayBadnoriya/sensorocast_slipids_project=(Vercel)](https://sensorocast-slipids-project.vercel.app/)*
 - **Video Walkthrough**: *Pending recording*
 
 ---

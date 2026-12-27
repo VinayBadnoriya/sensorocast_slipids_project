@@ -117,4 +117,3 @@ HTTP 503  { "detail": "The assistant is temporarily unavailable. Please try agai
 ```
 
 ---
-Co-Authored-By: Claude Code <noreply@anthropic.com>

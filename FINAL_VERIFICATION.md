@@ -67,4 +67,3 @@
 - All hallucination safeguards verified in code
 
 ---
-Co-Authored-By: Claude Code <noreply@anthropic.com>
